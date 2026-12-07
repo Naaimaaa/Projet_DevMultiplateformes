@@ -1,3 +1,4 @@
+import 'package:climat_energie_app/socle/services/service_localisation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -16,6 +17,7 @@ void main() async {
   // Initialisation du stockage local et des services
   final serviceStockage = await ServiceStockage.creer();
   final serviceNasaPower = ServiceNasaPower(serviceStockage);
+  final serviceLocalisation = ServiceLocalisation();
 
   runApp(
     MultiProvider(
@@ -23,19 +25,22 @@ void main() async {
         // Paramètres (clé API NASA FIRMS)
         ChangeNotifierProvider(
           create: (_) =>
-              FournisseurParametres(serviceStockage)..chargerParametres(),
+              FournisseurParametres(serviceStockage),
         ),
         // Lieu actif et liste des favoris
         ChangeNotifierProvider(
-          create: (_) => FournisseurLieu(serviceStockage)..chargerFavoris(),
+          create: (_) => FournisseurLieu(serviceStockage, serviceLocalisation),
         ),
         // Données météo/solaires (NASA POWER) du lieu actif
-        ChangeNotifierProvider(
+        ChangeNotifierProxyProvider<FournisseurLieu, FournisseurClimatSolaire>(
           create: (_) => FournisseurClimatSolaire(serviceNasaPower),
-        ),
-        // Configuration de l'installation solaire (partagée entre Solaire et Rentabilité)
-        ChangeNotifierProvider(
-          create: (_) => FournisseurSimulationSolaire(),
+          update: (_, fournisseurLieu, fournisseurClimatSolaire) {
+            final fournisseur = fournisseurClimatSolaire ??
+                FournisseurClimatSolaire(serviceNasaPower);
+            // Déclenche le chargement NASA POWER dès que le lieu actif change
+            fournisseur.chargerPourLieu(fournisseurLieu.lieuActuel);
+            return fournisseur;
+          },
         ),
       ],
       child: const ApplicationClimaSun(),
