@@ -55,7 +55,7 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('NOM'),
+        title: const Text('ClimatEnergieApp'),
       ),
 
       drawer: MenuLateral(

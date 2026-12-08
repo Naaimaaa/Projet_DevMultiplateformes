@@ -48,7 +48,7 @@ class MenuLateral extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'NOM',
+                    'ClimatEnergieApp',
                     style: TextStyle(
                     color: Colors.white,
                     fontSize: 24,
