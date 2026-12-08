@@ -6,11 +6,11 @@ import '../fournisseurs/fournisseur_lieu.dart';
 import '../modeles/lieu.dart';
 
 class BandeauLieuActif extends StatelessWidget {
-  final void Function() modifierLieu;
+  final void Function() changerLieu;
 
   const BandeauLieuActif({
     super.key,
-    required this.modifierLieu,
+    required this.changerLieu,
   });
 
   @override
@@ -67,7 +67,7 @@ class BandeauLieuActif extends StatelessWidget {
               ),
             ),
             TextButton(
-              onPressed: modifierLieu,
+              onPressed: changerLieu,
               child: const Text('Modifier'),
             ),
           ],
