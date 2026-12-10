@@ -15,7 +15,7 @@ class ConstantesApi {
 
   /// Obligatoire selon la politique d'utilisation d'OpenStreetMap / Nominatim
   static const String userAgentApplication =
-      'ClimaSun';
+      'ClimatEnergieApp';
 
   // Tarifs réglementés CRE via API tabulaire data.gouv.fr
   static const String idRessourceTarifsCre =

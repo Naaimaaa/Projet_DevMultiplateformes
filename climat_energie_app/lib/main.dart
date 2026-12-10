@@ -43,18 +43,18 @@ void main() async {
           },
         ),
       ],
-      child: const ApplicationClimaSun(),
+      child: const ApplicationClimatEnergieApp(),
     ),
   );
 }
 
-class ApplicationClimaSun extends StatelessWidget {
-  const ApplicationClimaSun({super.key});
+class ApplicationClimatEnergieApp extends StatelessWidget {
+  const ApplicationClimatEnergieApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ClimaSun',
+      title: 'ClimatEnergieApp',
       debugShowCheckedModeBanner: false,
       theme: ThemeApplication.themeClair,
       home: const SquelettePrincipal(),

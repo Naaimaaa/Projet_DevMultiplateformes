@@ -1,13 +1,117 @@
 import 'package:flutter/material.dart';
 
-class SquelettePrincipal extends StatelessWidget {
+import 'bandeau_lieu_actif.dart';
+import 'menu_lateral.dart';
+
+class SquelettePrincipal extends StatefulWidget {
   const SquelettePrincipal({super.key});
 
   @override
+  State<SquelettePrincipal> createState() => _SquelettePrincipalState();
+}
+
+class _SquelettePrincipalState extends State<SquelettePrincipal> {
+  int _indexSelectionne = 0; // indice de l'écran affiché
+
+  // écrans provisoires
+  final List<Widget> _ecrans = const [
+    Center(child: Text('Évolution du climat')),
+    Center(child: Text('Production solaire')),
+    Center(child: Text('Rentabilité')),
+    Center(child: Text('Feux de forêt')),
+  ];
+
+  // modifie l'indice de l'écran sélectionné et actualise l'interface
+  void changerEcran(int index) {
+    setState(() {
+      _indexSelectionne = index;
+    });
+  }
+
+  // navigation provisoire vers les écrans 
+  void ouvrirPageProvisoire(String titre) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          appBar: AppBar(
+            title: Text(titre),
+          ),
+          body: Center(
+            child: Text(titre),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+
+    const IconData climatIcon = Icons.thermostat;
+    const IconData solaireIcon = Icons.wb_sunny_outlined;
+    const IconData rentabiliteIcon = Icons.bar_chart;
+    const IconData feuxIcon = Icons.local_fire_department_outlined;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('ClimaSun')),
-      body: const Center(child: Text('Bienvenue dans ClimaSun')),
+      appBar: AppBar(
+        title: const Text('ClimatEnergieApp'),
+      ),
+
+      drawer: MenuLateral(
+        changerLieu: () {
+          ouvrirPageProvisoire('Changer de lieu');
+        },
+        ouvrirFavoris: () {
+          ouvrirPageProvisoire('Lieux favoris');
+        },
+        ouvrirParametres: () {
+          ouvrirPageProvisoire('Paramètres');
+        },
+        ouvrirAPropos: () {
+          ouvrirPageProvisoire('À propos');
+        },
+      ),
+
+      body: Column(
+        children: [
+          BandeauLieuActif(
+            changerLieu: () {
+              ouvrirPageProvisoire('Changer de lieu');
+            },
+          ),
+
+          Expanded(
+            child: IndexedStack( // affiche l'écran de l'index fourni et conserve l'état des autres
+              index: _indexSelectionne,
+              children: _ecrans,
+            ),
+          ),
+        ],
+      ),
+
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _indexSelectionne,
+        onDestinationSelected: changerEcran,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(climatIcon),
+            label: 'Climat',
+          ),
+          NavigationDestination(
+            icon: Icon(solaireIcon),
+            label: 'Solaire',
+          ),
+          NavigationDestination(
+            icon: Icon(rentabiliteIcon),
+            label: 'Rentabilité',
+          ),
+          NavigationDestination(
+            icon: Icon(feuxIcon),
+            label: 'Feux',
+          ),
+        ],
+      ),
     );
   }
 }
