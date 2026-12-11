@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../fonctionnalites/recherche_lieu/services/service_nominatim.dart';
 import '../modeles/lieu.dart';
 import '../services/service_localisation.dart';
 import '../services/service_stockage.dart';
@@ -8,8 +9,11 @@ class FournisseurLieu extends ChangeNotifier {
   FournisseurLieu(
     this._serviceStockage,
     this._serviceLocalisation, {
+    ServiceNominatim? serviceNominatim,
     Lieu? lieuInitial,
-  }) : _lieuActuel = lieuInitial ?? _orleansParDefaut {
+  }) : 
+    _serviceNominatim = serviceNominatim ?? ServiceNominatim(),
+    _lieuActuel = lieuInitial ?? _orleansParDefaut {
     _favoris = _serviceStockage.lireFavoris();
   }
 
@@ -22,6 +26,7 @@ class FournisseurLieu extends ChangeNotifier {
 
   final ServiceStockage _serviceStockage;
   final ServiceLocalisation _serviceLocalisation;
+  final ServiceNominatim _serviceNominatim;
 
   Lieu _lieuActuel;
   List<Lieu> _favoris = [];
@@ -43,6 +48,37 @@ class FournisseurLieu extends ChangeNotifier {
     _lieuActuel = nouveauLieu.copierAvec(estFavori: dejaFavori);
     _erreurLocalisation = null;
     notifyListeners();
+  }
+
+  /// Définit le lieu actif à partir de coordonnées GPS (ex. clic sur la carte)
+  /// en tentant de résoudre son nom via Nominatim.
+  Future<void> selectionnerParCoordonnees(
+    double latitude,
+    double longitude,
+  ) async {
+    _localisationEnCours = true;
+    _erreurLocalisation = null;
+    notifyListeners();
+
+    final lieuNomme = await _serviceNominatim.trouverLieuParCoordonnees(
+      latitude,
+      longitude,
+    );
+
+    final lieuFinal = lieuNomme ??
+        Lieu(
+          nom:
+              'Position (${latitude.toStringAsFixed(2)}, ${longitude.toStringAsFixed(2)})',
+          latitude: latitude,
+          longitude: longitude,
+        );
+    _localisationEnCours = false;
+    selectionnerLieu(lieuFinal);
+  }
+
+  /// Recherche des lieux via Nominatim
+  Future<List<Lieu>> rechercherLieux(String requete) {
+    return _serviceNominatim.rechercherVilles(requete);
   }
 
   /// Ajoute ou retire un lieu des favoris et sauvegarde sur disque
@@ -73,11 +109,18 @@ class FournisseurLieu extends ChangeNotifier {
 
     try {
       final pos = await _serviceLocalisation.obtenirPositionActuelle();
-      final lieuGps = Lieu(
-        nom: 'Ma position (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})',
-        latitude: pos.latitude,
-        longitude: pos.longitude,
+      final lieuNomme = await _serviceNominatim.trouverLieuParCoordonnees(
+        pos.latitude,
+        pos.longitude,
       );
+
+      final lieuGps = lieuNomme ??
+          Lieu(
+            nom:
+                'Ma position (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})',
+            latitude: pos.latitude,
+            longitude: pos.longitude,
+          );
       selectionnerLieu(lieuGps);
       return true;
     } catch (e) {
