@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'bandeau_lieu_actif.dart';
 import 'menu_lateral.dart';
 
+import '../../fonctionnalites/parametres/ecrans/ecran_parametres.dart';
+
 class SquelettePrincipal extends StatefulWidget {
   const SquelettePrincipal({super.key});
 
@@ -66,7 +68,12 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
           ouvrirPageProvisoire('Lieux favoris');
         },
         ouvrirParametres: () {
-          ouvrirPageProvisoire('Paramètres');
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const EcranParametres(),
+            ),
+          );
         },
         ouvrirAPropos: () {
           ouvrirPageProvisoire('À propos');
