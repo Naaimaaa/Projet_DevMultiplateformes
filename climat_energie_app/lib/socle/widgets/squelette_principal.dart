@@ -74,9 +74,8 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
               builder: (context) => const EcranParametres(),
             ),
           );
-        },
-        ouvrirAPropos: () {
-          ouvrirPageProvisoire('À propos');
+');
+pos');
         },
       ),
 
