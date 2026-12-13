@@ -1,3 +1,5 @@
+import 'package:climat_energie_app/fonctionnalites/recherche_lieu/ecrans/ecran_favoris.dart';
+import 'package:climat_energie_app/fonctionnalites/recherche_lieu/ecrans/ecran_selection_lieu.dart';
 import 'package:flutter/material.dart';
 
 import 'bandeau_lieu_actif.dart';
@@ -28,7 +30,23 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
     });
   }
 
-  // navigation provisoire vers les écrans 
+  // Ouvre l'écran de sélection depuis le bandeau ou le menu latéral.
+  void _ouvrirSelectionLieu() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const EcranSelectionLieu()),
+    );
+  }
+
+  // Ouvre la liste des lieux enregistrés comme favoris.
+  void _ouvrirFavoris() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const EcranFavoris()),
+    );
+  }
+
+  // navigation provisoire vers les écrans
   void ouvrirPageProvisoire(String titre) {
     Navigator.push(
       context,
@@ -59,12 +77,8 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
       ),
 
       drawer: MenuLateral(
-        changerLieu: () {
-          ouvrirPageProvisoire('Changer de lieu');
-        },
-        ouvrirFavoris: () {
-          ouvrirPageProvisoire('Lieux favoris');
-        },
+        changerLieu: _ouvrirSelectionLieu,
+        ouvrirFavoris: _ouvrirFavoris,
         ouvrirParametres: () {
           ouvrirPageProvisoire('Paramètres');
         },
@@ -75,12 +89,7 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
 
       body: Column(
         children: [
-          BandeauLieuActif(
-            changerLieu: () {
-              ouvrirPageProvisoire('Changer de lieu');
-            },
-          ),
-
+          BandeauLieuActif(changerLieu: _ouvrirSelectionLieu),
           Expanded(
             child: IndexedStack( // affiche l'écran de l'index fourni et conserve l'état des autres
               index: _indexSelectionne,
