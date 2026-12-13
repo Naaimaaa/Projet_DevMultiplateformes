@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../fonctionnalites/recherche_lieu/services/service_nominatim.dart';
@@ -29,6 +31,8 @@ class FournisseurLieu extends ChangeNotifier {
 
   Lieu _lieuActuel;
   List<Lieu> _favoris = [];
+  // Sert à faire attendre chaque sauvegarde que la précédente soit terminée.
+  Future<void> _attenteModificationsFavoris = Future<void>.value();
   bool _localisationEnCours = false;
   String? _erreurLocalisation;
 
@@ -94,24 +98,36 @@ class FournisseurLieu extends ChangeNotifier {
   /// Ajoute ou retire un lieu des favoris et sauvegarde sur disque
   Future<void> basculerFavori([Lieu? lieuCible]) async {
     final lieu = lieuCible ?? _lieuActuel;
-    final favorisModifies = List<Lieu>.of(_favoris);
-    final index = favorisModifies.indexWhere(
-      (favori) => favori.cleCache == lieu.cleCache,
-    );
+    // Ce signal marque la fin de cette opération pour la prochaine dans la file.
+    final tourSuivant = Completer<void>();
+    final tourPrecedent = _attenteModificationsFavoris;
+    _attenteModificationsFavoris = tourSuivant.future;
 
-    if (index >= 0) {
-      favorisModifies.removeAt(index);
-    } else {
-      favorisModifies.add(lieu.copierAvec(estFavori: true));
-    }
+    try {
+      await tourPrecedent;
+      // Recalcule la liste après l'opération précédente pour conserver ses changements.
+      final favorisModifies = List<Lieu>.of(_favoris);
+      final index = favorisModifies.indexWhere(
+        (favori) => favori.cleCache == lieu.cleCache,
+      );
 
-    // L’état visible ne change qu’une fois la sauvegarde confirmée.
-    await _serviceStockage.sauvegarderFavoris(favorisModifies);
-    _favoris = favorisModifies;
-    if (_lieuActuel.cleCache == lieu.cleCache) {
-      _lieuActuel = _lieuActuel.copierAvec(estFavori: index < 0);
+      if (index >= 0) {
+        favorisModifies.removeAt(index);
+      } else {
+        favorisModifies.add(lieu.copierAvec(estFavori: true));
+      }
+
+      // L’état visible ne change qu’une fois la sauvegarde confirmée.
+      await _serviceStockage.sauvegarderFavoris(favorisModifies);
+      _favoris = favorisModifies;
+      if (_lieuActuel.cleCache == lieu.cleCache) {
+        _lieuActuel = _lieuActuel.copierAvec(estFavori: index < 0);
+      }
+      notifyListeners();
+    } finally {
+      // Libère l'opération suivante, même si la sauvegarde échoue.
+      tourSuivant.complete();
     }
-    notifyListeners();
   }
 
   /// Utilise le GPS pour définir la position actuelle comme lieu actif
