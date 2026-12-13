@@ -94,20 +94,23 @@ class FournisseurLieu extends ChangeNotifier {
   /// Ajoute ou retire un lieu des favoris et sauvegarde sur disque
   Future<void> basculerFavori([Lieu? lieuCible]) async {
     final lieu = lieuCible ?? _lieuActuel;
-    final index = _favoris.indexWhere((f) => f.cleCache == lieu.cleCache);
+    final favorisModifies = List<Lieu>.of(_favoris);
+    final index = favorisModifies.indexWhere(
+      (favori) => favori.cleCache == lieu.cleCache,
+    );
 
     if (index >= 0) {
-      _favoris.removeAt(index);
+      favorisModifies.removeAt(index);
     } else {
-      _favoris.add(lieu.copierAvec(estFavori: true));
+      favorisModifies.add(lieu.copierAvec(estFavori: true));
     }
 
-    // On vérifie si le lieu actuel est celui qui a été modifié dans les favoris pour mettre à jour son statut
+    // L’état visible ne change qu’une fois la sauvegarde confirmée.
+    await _serviceStockage.sauvegarderFavoris(favorisModifies);
+    _favoris = favorisModifies;
     if (_lieuActuel.cleCache == lieu.cleCache) {
       _lieuActuel = _lieuActuel.copierAvec(estFavori: index < 0);
     }
-
-    await _serviceStockage.sauvegarderFavoris(_favoris);
     notifyListeners();
   }
 

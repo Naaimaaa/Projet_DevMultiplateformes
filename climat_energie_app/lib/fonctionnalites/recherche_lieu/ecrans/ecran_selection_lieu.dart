@@ -182,6 +182,19 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
     }
   }
 
+  Future<void> _basculerFavori(Lieu lieu) async {
+    try {
+      await context.read<FournisseurLieu>().basculerFavori(lieu);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Impossible d’enregistrer les favoris. Réessayez.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final fournisseurLieu = context.watch<FournisseurLieu>();
@@ -240,7 +253,7 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
                   lieuActuel: _lieuBrouillon,
                   favoris: favoris,
                   onLieuSelectionne: _selectionnerBrouillon,
-                  onBasculerFavori: fournisseurLieu.basculerFavori,
+                  onBasculerFavori: _basculerFavori,
                 ),
               ],
               const SizedBox(height: 12),
@@ -261,13 +274,14 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
                 CarteResumeLieu(
                   lieu: _lieuBrouillon,
                   estFavori: estBrouillonFavori,
-                  onBasculerFavori: () =>
-                      fournisseurLieu.basculerFavori(_lieuBrouillon),
+                  onBasculerFavori: () => _basculerFavori(_lieuBrouillon),
                 ),
               ],
               const SizedBox(height: 12),
               FilledButton(
-                onPressed: _localisationBrouillonEnCours ? null : _confirmerLieu,
+                onPressed: _localisationBrouillonEnCours
+                    ? null
+                    : _confirmerLieu,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

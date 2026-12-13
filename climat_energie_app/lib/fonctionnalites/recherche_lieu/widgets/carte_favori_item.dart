@@ -22,7 +22,7 @@ class CarteFavoriItem extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Demande la confirmation de suppression de ce lieu.
-  final VoidCallback onSupprimer;
+  final VoidCallback? onSupprimer;
 
   @override
   Widget build(BuildContext context) {

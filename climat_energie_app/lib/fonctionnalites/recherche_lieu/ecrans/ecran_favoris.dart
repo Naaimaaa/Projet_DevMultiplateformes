@@ -17,6 +17,7 @@ class EcranFavoris extends StatefulWidget {
 class _EcranFavorisState extends State<EcranFavoris> {
   // Le lieu reste mémorisé ici pendant que l'utilisateur confirme sa suppression.
   Lieu? _lieuASupprimer;
+  bool _suppressionEnCours = false;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +76,9 @@ class _EcranFavorisState extends State<EcranFavoris> {
                     lieu: lieu,
                     estActif: estActif,
                     onTap: () => fournisseurLieu.selectionnerLieu(lieu),
-                    onSupprimer: () => setState(() => _lieuASupprimer = lieu),
+                    onSupprimer: _suppressionEnCours
+                        ? null
+                        : () => setState(() => _lieuASupprimer = lieu),
                   ),
                 );
               }),
@@ -103,11 +106,31 @@ class _EcranFavorisState extends State<EcranFavoris> {
               const SizedBox(height: 16),
               CarteConfirmationSuppression(
                 lieu: _lieuASupprimer!,
+                suppressionEnCours: _suppressionEnCours,
                 onAnnuler: () => setState(() => _lieuASupprimer = null),
                 onConfirmer: () async {
+                  if (_suppressionEnCours) return;
                   final cible = _lieuASupprimer!;
-                  setState(() => _lieuASupprimer = null);
-                  await fournisseurLieu.basculerFavori(cible);
+                  final messager = ScaffoldMessenger.of(context);
+                  setState(() => _suppressionEnCours = true);
+                  try {
+                    await fournisseurLieu.basculerFavori(cible);
+                    if (!mounted || _lieuASupprimer != cible) return;
+                    setState(() => _lieuASupprimer = null);
+                  } catch (_) {
+                    if (!mounted) return;
+                    messager.showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Impossible d’enregistrer les favoris. Réessayez.',
+                        ),
+                      ),
+                    );
+                  } finally {
+                    if (mounted) {
+                      setState(() => _suppressionEnCours = false);
+                    }
+                  }
                 },
               ),
             ],

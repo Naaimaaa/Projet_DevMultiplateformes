@@ -8,10 +8,7 @@ import '../modeles/lieu.dart';
 class BandeauLieuActif extends StatelessWidget {
   final void Function() changerLieu;
 
-  const BandeauLieuActif({
-    super.key,
-    required this.changerLieu,
-  });
+  const BandeauLieuActif({super.key, required this.changerLieu});
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +24,7 @@ class BandeauLieuActif extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            const Icon(
-              icon,
-              color: ThemeApplication.vert,
-              size: 28,
-            ),
+            const Icon(icon, color: ThemeApplication.vert, size: 28),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -56,8 +49,19 @@ class BandeauLieuActif extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: () {
-                fournisseur.basculerFavori();
+              onPressed: () async {
+                try {
+                  await fournisseur.basculerFavori();
+                } catch (_) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Impossible d’enregistrer les favoris. Réessayez.',
+                      ),
+                    ),
+                  );
+                }
               },
               icon: Icon(
                 estFavori ? Icons.star : Icons.star_border,
@@ -66,10 +70,7 @@ class BandeauLieuActif extends StatelessWidget {
                     : ThemeApplication.texte2,
               ),
             ),
-            TextButton(
-              onPressed: changerLieu,
-              child: const Text('Modifier'),
-            ),
+            TextButton(onPressed: changerLieu, child: const Text('Modifier')),
           ],
         ),
       ),

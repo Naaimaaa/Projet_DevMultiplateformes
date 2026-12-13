@@ -9,6 +9,7 @@ class CarteConfirmationSuppression extends StatelessWidget {
     required this.lieu,
     required this.onAnnuler,
     required this.onConfirmer,
+    this.suppressionEnCours = false,
   });
 
   /// Favori concerné par la confirmation.
@@ -19,6 +20,9 @@ class CarteConfirmationSuppression extends StatelessWidget {
 
   /// Confirme le retrait du favori.
   final VoidCallback onConfirmer;
+
+  /// Indique si la suppression est en cours.
+  final bool suppressionEnCours;
 
   @override
   Widget build(BuildContext context) {
@@ -58,12 +62,12 @@ class CarteConfirmationSuppression extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               OutlinedButton(
-                onPressed: onAnnuler,
+                onPressed: suppressionEnCours ? null : onAnnuler,
                 child: const Text('Annuler'),
               ),
               const SizedBox(width: 8),
               FilledButton(
-                onPressed: onConfirmer,
+                onPressed: suppressionEnCours ? null : onConfirmer,
                 style: FilledButton.styleFrom(backgroundColor: couleurErreur),
                 child: const Text('Supprimer'),
               ),
