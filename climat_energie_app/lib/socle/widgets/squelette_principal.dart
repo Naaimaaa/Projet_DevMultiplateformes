@@ -4,6 +4,7 @@ import 'bandeau_lieu_actif.dart';
 import 'menu_lateral.dart';
 
 import '../../fonctionnalites/parametres/ecrans/ecran_parametres.dart';
+import '../../fonctionnalites/evolution_climat/ecrans/ecran_climat.dart';
 
 class SquelettePrincipal extends StatefulWidget {
   const SquelettePrincipal({super.key});
@@ -17,7 +18,7 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
 
   // écrans provisoires
   final List<Widget> _ecrans = const [
-    Center(child: Text('Évolution du climat')),
+    EcranClimat(),
     Center(child: Text('Production solaire')),
     Center(child: Text('Rentabilité')),
     Center(child: Text('Feux de forêt')),
