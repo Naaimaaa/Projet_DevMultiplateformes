@@ -1,3 +1,4 @@
+import 'package:climat_energie_app/fonctionnalites/production_solaire/ecrans/ecran_solaire.dart';
 import 'package:climat_energie_app/fonctionnalites/recherche_lieu/ecrans/ecran_favoris.dart';
 import 'package:climat_energie_app/fonctionnalites/recherche_lieu/ecrans/ecran_selection_lieu.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +22,7 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
   // écrans provisoires
   final List<Widget> _ecrans = const [
     EcranClimat(),
-    Center(child: Text('Production solaire')),
+    EcranSolaire(),
     Center(child: Text('Rentabilité')),
     Center(child: Text('Feux de forêt')),
   ];
