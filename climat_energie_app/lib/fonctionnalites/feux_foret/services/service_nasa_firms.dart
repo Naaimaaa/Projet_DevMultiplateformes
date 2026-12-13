@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../../socle/modeles/lieu.dart';
 import '../../../socle/constantes/constantes_api.dart';
 import '../modeles/disponibilite_firms.dart';
+import '../modeles/detection_feu.dart';
 
 class ServiceNasaFirms {
   final http.Client _clientHttp;
@@ -66,8 +67,23 @@ class ServiceNasaFirms {
     return disponibilites;
   }
 
+  String choisirSource(DateTime date, Map<String, DisponibiliteFirms> disponibilites) {
+    final DisponibiliteFirms? sp = disponibilites[ConstantesApi.sourceCapteurFirmsSP]; // données archives
+    final DisponibiliteFirms? nrt = disponibilites[ConstantesApi.sourceCapteurFirmsNRT]; // données en temps réel
+
+    // vérification des données SP
+    if (sp != null && !date.isBefore(sp.dateDebut) && !date.isAfter(sp.dateFin)) { // !date.isBefore() : supérieur ou égale, !date.isAfter() : inférieure ou égale
+      return ConstantesApi.sourceCapteurFirmsSP;
+    }
+
+    // vérification des données NRT
+    if (nrt != null && !date.isBefore(nrt.dateDebut) && !date.isAfter(nrt.dateFin)) {
+      return ConstantesApi.sourceCapteurFirmsNRT;
+    }
+
+    throw Exception('Aucune donnée disponible pour cette date.');
+  }
 
 
 
-  
 }
