@@ -11,7 +11,7 @@ class CalculateurFeux {
       DateTime date = detection.date;
 
       if (compteur.containsKey(date)) {
-        compteur[date] = compteur[date] + 1;
+        compteur[date] = compteur[date]! + 1;
       } else {
         compteur[date] = 1;
       }
@@ -26,7 +26,7 @@ class CalculateurFeux {
     int maximum = 0;
 
     for (DateTime date in compteur.keys) {
-      if (compteur[date] > maximum) {
+      if (compteur[date]! > maximum) {
         maximum = compteur[date]!;
         jourMax = date;
       }
@@ -43,8 +43,10 @@ class CalculateurFeux {
     for (DetectionFeu detection in detections) {
       double? frp = detection.frp;
 
-      if (maximum == null || frp > maximum) {
-        maximum = frp;
+      if (frp != null) {
+        if (maximum == null || frp > maximum) {
+          maximum = frp;
+        }
       }
     }
 
