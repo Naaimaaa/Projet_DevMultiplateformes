@@ -6,10 +6,7 @@ import '../../../socle/theme/theme_application.dart';
 class GraphiqueTemperature extends StatelessWidget {
   final Map<int, double> temperatures;
 
-  const GraphiqueTemperature({
-    super.key,
-    required this.temperatures,
-  });
+  const GraphiqueTemperature({super.key, required this.temperatures});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +18,7 @@ class GraphiqueTemperature extends StatelessWidget {
     for (int annee = annees.first; annee <= annees.last; annee++) {
       if (temperatures.containsKey(annee)) {
         // x correspond à l'année et y à la température
-        points.add(FlSpot(annee.toDouble(), temperatures[annee]!),);
+        points.add(FlSpot(annee.toDouble(), temperatures[annee]!));
       } else {
         points.add(FlSpot.nullSpot);
       }
@@ -30,8 +27,10 @@ class GraphiqueTemperature extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: LineChart( // widget qui affiche le graphique
-          LineChartData( // configuration du graphique
+        child: LineChart(
+          // widget qui affiche le graphique
+          LineChartData(
+            // configuration du graphique
             lineBarsData: [
               LineChartBarData(
                 spots: points,
@@ -41,14 +40,15 @@ class GraphiqueTemperature extends StatelessWidget {
                 dotData: const FlDotData(show: true),
               ),
             ],
-            titlesData: FlTitlesData( // graduations
+            titlesData: FlTitlesData(
+              // graduations
               topTitles: const AxisTitles(
                 sideTitles: SideTitles(showTitles: false),
               ),
               rightTitles: const AxisTitles(
                 sideTitles: SideTitles(showTitles: false),
               ),
-              bottomTitles: AxisTitles( 
+              bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
                   interval: 10,
@@ -65,19 +65,11 @@ class GraphiqueTemperature extends StatelessWidget {
               leftTitles: const AxisTitles(
                 axisNameWidget: Text('Température (°C)'),
                 axisNameSize: 24,
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 40,
-                ),
+                sideTitles: SideTitles(showTitles: true, reservedSize: 40),
               ),
             ),
-            gridData: const FlGridData(
-              show: true,
-              drawVerticalLine: false,
-            ),
-            lineTouchData: const LineTouchData(
-              enabled: false,
-            ),
+            gridData: const FlGridData(show: true, drawVerticalLine: false),
+            lineTouchData: const LineTouchData(enabled: false),
           ),
         ),
       ),
