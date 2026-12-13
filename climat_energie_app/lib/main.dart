@@ -11,6 +11,9 @@ import 'socle/services/service_stockage.dart';
 import 'socle/theme/theme_application.dart';
 import 'socle/widgets/squelette_principal.dart';
 
+import 'fonctionnalites/feux_foret/services/service_nasa_firms.dart';
+import 'fonctionnalites/feux_foret/fournisseurs/fournisseur_feux.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -18,6 +21,7 @@ void main() async {
   final serviceStockage = await ServiceStockage.creer();
   final serviceNasaPower = ServiceNasaPower(serviceStockage);
   final serviceLocalisation = ServiceLocalisation();
+  final serviceNasaFirms = ServiceNasaFirms();
 
   runApp(
     MultiProvider(
@@ -41,6 +45,10 @@ void main() async {
             fournisseur.chargerPourLieu(fournisseurLieu.lieuActuel);
             return fournisseur;
           },
+        ),
+        // Détections de feux de forêt (NASA FIRMS)
+        ChangeNotifierProvider(
+          create: (_) => FournisseurFeux(serviceNasaFirms),
         ),
       ],
       child: const ApplicationClimatEnergieApp(),
