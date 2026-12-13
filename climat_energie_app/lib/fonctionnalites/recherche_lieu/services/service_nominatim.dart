@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
@@ -6,10 +7,14 @@ import '../../../socle/modeles/lieu.dart';
 
 class ServiceNominatim {
   ServiceNominatim({http.Client? clientHttp})
-      : _clientHttp = clientHttp ?? http.Client();
+    : _clientHttp = clientHttp ?? http.Client();
 
   final http.Client _clientHttp;
-  DateTime? _dernierAppel;
+  Future<void> _attenteRequetesPrecedentes = Future<void>.value();
+  // Stopwatch mesure le temps écoulé indépendamment de l'heure système.
+  Stopwatch? _tempsDepuisDerniereRequete;
+
+  static const Duration _delaiEntreRequetes = Duration(seconds: 1);
 
   /// En-tête obligatoire selon la politique d'utilisation d'OpenStreetMap Nominatim
   static const Map<String, String> _entetesHttp = {
@@ -18,24 +23,34 @@ class ServiceNominatim {
     'User-Agent': 'ClimatEnergieApp/1.0 (https://github.com/Naaimaaa/Projet_DevMultiplateformes)',
   };
 
-  /// Garantit au maximum 1 requête par seconde vers Nominatim
-  Future<void> _respecterLimiteRequetes() async {
-    if (_dernierAppel != null) {
-      final ecoule = DateTime.now().difference(_dernierAppel!);
-      const delaiMinimum = Duration(seconds: 1);
-      if (ecoule < delaiMinimum) {
-        await Future.delayed(delaiMinimum - ecoule);
+  /// Sérialise les appels et espace leur départ d'au moins une seconde.
+  ///
+  /// L'enchaînement commun empêche deux opérations concurrentes de passer
+  /// ensemble le contrôle de délai, pour la recherche comme le géocodage.
+  Future<T> _executerAvecLimiteRequetes<T>(Future<T> Function() requete) async {
+    // Ce Completer débloquera l'appel suivant quand cette requête sera terminée.
+    final tourSuivant = Completer<void>();
+    final tourPrecedent = _attenteRequetesPrecedentes;
+    _attenteRequetesPrecedentes = tourSuivant.future;
+
+    await tourPrecedent;
+    try {
+      final tempsEcoule = _tempsDepuisDerniereRequete?.elapsed;
+      if (tempsEcoule != null && tempsEcoule < _delaiEntreRequetes) {
+        await Future<void>.delayed(_delaiEntreRequetes - tempsEcoule);
       }
+
+      _tempsDepuisDerniereRequete = Stopwatch()..start();
+      return await requete();
+    } finally {
+      tourSuivant.complete();
     }
-    _dernierAppel = DateTime.now();
   }
 
   /// Recherche une liste de lieux à partir d'une saisie texte (/search)
   Future<List<Lieu>> rechercherVilles(String requete) async {
     final terme = requete.trim();
     if (terme.length < 2) return [];
-
-    await _respecterLimiteRequetes();
 
     final uri = Uri.parse('${ConstantesApi.urlBaseNominatim}/search').replace(
       queryParameters: {
@@ -46,9 +61,11 @@ class ServiceNominatim {
       },
     );
 
-    final reponse = await _clientHttp
-        .get(uri, headers: _entetesHttp)
-        .timeout(ConstantesApi.timeoutRequete);
+    final reponse = await _executerAvecLimiteRequetes(
+      () => _clientHttp
+          .get(uri, headers: _entetesHttp)
+          .timeout(ConstantesApi.timeoutRequete),
+    );
 
     if (reponse.statusCode != 200) {
       throw Exception(
@@ -69,8 +86,6 @@ class ServiceNominatim {
     double latitude,
     double longitude,
   ) async {
-    await _respecterLimiteRequetes();
-
     final uri = Uri.parse('${ConstantesApi.urlBaseNominatim}/reverse').replace(
       queryParameters: {
         'lat': latitude.toStringAsFixed(5),
@@ -82,9 +97,11 @@ class ServiceNominatim {
     );
 
     try {
-      final reponse = await _clientHttp
-          .get(uri, headers: _entetesHttp)
-          .timeout(ConstantesApi.timeoutRequete);
+      final reponse = await _executerAvecLimiteRequetes(
+        () => _clientHttp
+            .get(uri, headers: _entetesHttp)
+            .timeout(ConstantesApi.timeoutRequete),
+      );
 
       if (reponse.statusCode != 200) return null;
 
@@ -106,20 +123,23 @@ class ServiceNominatim {
     double? latitudeForcee,
     double? longitudeForcee,
   }) {
-    final lat = latitudeForcee ?? double.tryParse(json['lat']?.toString() ?? '');
-    final lon = longitudeForcee ?? double.tryParse(json['lon']?.toString() ?? '');
+    final lat =
+        latitudeForcee ?? double.tryParse(json['lat']?.toString() ?? '');
+    final lon =
+        longitudeForcee ?? double.tryParse(json['lon']?.toString() ?? '');
     if (lat == null || lon == null) return null;
 
     final adresse = json['address'] as Map<String, dynamic>?;
 
     // Nominatim classe les localités sous différentes clés selon leur taille
-    final commune = (adresse?['city'] ??
-            adresse?['town'] ??
-            adresse?['village'] ??
-            adresse?['municipality'] ??
-            adresse?['county'] ??
-            json['name'])
-        ?.toString();
+    final commune =
+        (adresse?['city'] ??
+                adresse?['town'] ??
+                adresse?['village'] ??
+                adresse?['municipality'] ??
+                adresse?['county'] ??
+                json['name'])
+            ?.toString();
 
     if (commune == null || commune.isEmpty) {
       return null;
@@ -131,8 +151,9 @@ class ServiceNominatim {
     // Construit un libellé précis si une rue/maison est trouvée, sinon garde la commune
     final String nomComplet;
     if (rue != null && rue.isNotEmpty && rue != commune) {
-      final prefixeRue =
-          (numero != null && numero.isNotEmpty) ? '$numero $rue' : rue;
+      final prefixeRue = (numero != null && numero.isNotEmpty)
+          ? '$numero $rue'
+          : rue;
       nomComplet = '$prefixeRue, $commune';
     } else {
       nomComplet = commune;
