@@ -10,6 +10,7 @@ class BarreRechercheLieu extends StatelessWidget {
     required this.enModeResultats,
     required this.onRechercher,
     required this.onEffacer,
+    required this.onRequeteModifiee,
     required this.onUtiliserGps,
   });
 
@@ -19,6 +20,7 @@ class BarreRechercheLieu extends StatelessWidget {
   final bool enModeResultats;
   final VoidCallback onRechercher;
   final VoidCallback onEffacer;
+  final ValueChanged<String> onRequeteModifiee;
   final VoidCallback onUtiliserGps;
 
   @override
@@ -35,6 +37,7 @@ class BarreRechercheLieu extends StatelessWidget {
               child: TextField(
                 controller: controleur,
                 textInputAction: TextInputAction.search,
+                onChanged: onRequeteModifiee,
                 onSubmitted: (_) => onRechercher(),
                 decoration: InputDecoration(
                   hintText: 'Rechercher une ville, une adresse ou...',

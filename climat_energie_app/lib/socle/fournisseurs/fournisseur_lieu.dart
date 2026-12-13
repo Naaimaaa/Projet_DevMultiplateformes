@@ -11,9 +11,8 @@ class FournisseurLieu extends ChangeNotifier {
     this._serviceLocalisation, {
     ServiceNominatim? serviceNominatim,
     Lieu? lieuInitial,
-  }) : 
-    _serviceNominatim = serviceNominatim ?? ServiceNominatim(),
-    _lieuActuel = lieuInitial ?? _orleansParDefaut {
+  }) : _serviceNominatim = serviceNominatim ?? ServiceNominatim(),
+       _lieuActuel = lieuInitial ?? _orleansParDefaut {
     _favoris = _serviceStockage.lireFavoris();
   }
 
@@ -34,7 +33,9 @@ class FournisseurLieu extends ChangeNotifier {
   String? _erreurLocalisation;
 
   Lieu get lieuActuel => _lieuActuel;
-  List<Lieu> get favoris => List.unmodifiable(_favoris); // unmodifiable pour éviter les modifications directes
+  List<Lieu> get favoris => List.unmodifiable(
+    _favoris,
+  ); // unmodifiable pour éviter les modifications directes
   bool get localisationEnCours => _localisationEnCours;
   String? get erreurLocalisation => _erreurLocalisation;
 
@@ -43,8 +44,7 @@ class FournisseurLieu extends ChangeNotifier {
 
   /// Change le lieu actif et synchronise son statut favori
   void selectionnerLieu(Lieu nouveauLieu) {
-    final dejaFavori =
-        _favoris.any((f) => f.cleCache == nouveauLieu.cleCache);
+    final dejaFavori = _favoris.any((f) => f.cleCache == nouveauLieu.cleCache);
     _lieuActuel = nouveauLieu.copierAvec(estFavori: dejaFavori);
     _erreurLocalisation = null;
     notifyListeners();
@@ -60,20 +60,30 @@ class FournisseurLieu extends ChangeNotifier {
     _erreurLocalisation = null;
     notifyListeners();
 
+    try {
+      selectionnerLieu(await determinerLieuParCoordonnees(latitude, longitude));
+    } finally {
+      _localisationEnCours = false;
+      notifyListeners();
+    }
+  }
+
+  /// Résout des coordonnées en lieu sans modifier le lieu actif.
+  Future<Lieu> determinerLieuParCoordonnees(
+    double latitude,
+    double longitude,
+  ) async {
     final lieuNomme = await _serviceNominatim.trouverLieuParCoordonnees(
       latitude,
       longitude,
     );
-
-    final lieuFinal = lieuNomme ??
+    return lieuNomme ??
         Lieu(
           nom:
               'Position (${latitude.toStringAsFixed(2)}, ${longitude.toStringAsFixed(2)})',
           latitude: latitude,
           longitude: longitude,
         );
-    _localisationEnCours = false;
-    selectionnerLieu(lieuFinal);
   }
 
   /// Recherche des lieux via Nominatim
@@ -108,20 +118,7 @@ class FournisseurLieu extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final pos = await _serviceLocalisation.obtenirPositionActuelle();
-      final lieuNomme = await _serviceNominatim.trouverLieuParCoordonnees(
-        pos.latitude,
-        pos.longitude,
-      );
-
-      final lieuGps = lieuNomme ??
-          Lieu(
-            nom:
-                'Ma position (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})',
-            latitude: pos.latitude,
-            longitude: pos.longitude,
-          );
-      selectionnerLieu(lieuGps);
+      selectionnerLieu(await determinerLieuDepuisPositionActuelle());
       return true;
     } catch (e) {
       _erreurLocalisation = e.toString().replaceFirst('Exception: ', '');
@@ -130,5 +127,21 @@ class FournisseurLieu extends ChangeNotifier {
       _localisationEnCours = false;
       notifyListeners();
     }
+  }
+
+  /// Résout la position GPS en lieu sans modifier le lieu actif.
+  Future<Lieu> determinerLieuDepuisPositionActuelle() async {
+    final position = await _serviceLocalisation.obtenirPositionActuelle();
+    final lieuNomme = await _serviceNominatim.trouverLieuParCoordonnees(
+      position.latitude,
+      position.longitude,
+    );
+    return lieuNomme ??
+        Lieu(
+          nom:
+              'Ma position (${position.latitude.toStringAsFixed(2)}, ${position.longitude.toStringAsFixed(2)})',
+          latitude: position.latitude,
+          longitude: position.longitude,
+        );
   }
 }

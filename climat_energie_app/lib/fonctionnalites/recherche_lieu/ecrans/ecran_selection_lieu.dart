@@ -21,11 +21,21 @@ class EcranSelectionLieu extends StatefulWidget {
 class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
   final TextEditingController _controleurRecherche = TextEditingController();
 
+  late Lieu _lieuBrouillon;
+  int _versionDemandeSelection = 0;
+  bool _localisationBrouillonEnCours = false;
+
   // Ces valeurs pilotent l'affichage des résultats et des retours de recherche.
   List<Lieu> _resultatsRecherche = [];
   String _derniereRequete = '';
   bool _rechercheEnCours = false;
   String? _messageErreur;
+
+  @override
+  void initState() {
+    super.initState();
+    _lieuBrouillon = context.read<FournisseurLieu>().lieuActuel;
+  }
 
   @override
   void dispose() {
@@ -35,11 +45,14 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
 
   Future<void> _lancerRecherche() async {
     final requete = _controleurRecherche.text.trim();
+    final versionDemande = ++_versionDemandeSelection;
     // Évite d'envoyer à Nominatim des requêtes trop courtes ou vides.
     if (requete.length < 2) {
       setState(() {
         _messageErreur = 'Saisissez au moins 2 caractères pour rechercher.';
         _resultatsRecherche = [];
+        _rechercheEnCours = false;
+        _localisationBrouillonEnCours = false;
       });
       return;
     }
@@ -47,28 +60,27 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
     FocusScope.of(context).unfocus();
     setState(() {
       _rechercheEnCours = true;
+      _localisationBrouillonEnCours = false;
       _messageErreur = null;
       _derniereRequete = requete;
+      _resultatsRecherche = [];
     });
 
     try {
       final resultats = await context.read<FournisseurLieu>().rechercherLieux(
         requete,
       );
-      if (!mounted) return;
+      if (!mounted || versionDemande != _versionDemandeSelection) return;
 
       setState(() {
         _rechercheEnCours = false;
         _resultatsRecherche = resultats;
         if (resultats.isEmpty) {
           _messageErreur = 'Aucun lieu trouvé pour « $requete ».';
-        } else {
-          // Sélectionne le premier résultat pour synchroniser la carte.
-          context.read<FournisseurLieu>().selectionnerLieu(resultats.first);
         }
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || versionDemande != _versionDemandeSelection) return;
       setState(() {
         _rechercheEnCours = false;
         _messageErreur = e.toString().replaceFirst('Exception: ', '');
@@ -76,11 +88,35 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
     }
   }
 
+  void _modifierRequete(String _) {
+    _versionDemandeSelection++;
+    setState(() {
+      _resultatsRecherche = [];
+      _derniereRequete = '';
+      _rechercheEnCours = false;
+      _localisationBrouillonEnCours = false;
+      _messageErreur = null;
+    });
+  }
+
   void _effacerRecherche() {
+    _versionDemandeSelection++;
     _controleurRecherche.clear();
     setState(() {
       _resultatsRecherche = [];
       _derniereRequete = '';
+      _rechercheEnCours = false;
+      _localisationBrouillonEnCours = false;
+      _messageErreur = null;
+    });
+  }
+
+  void _selectionnerBrouillon(Lieu lieu) {
+    _versionDemandeSelection++;
+    setState(() {
+      _lieuBrouillon = lieu;
+      _rechercheEnCours = false;
+      _localisationBrouillonEnCours = false;
       _messageErreur = null;
     });
   }
@@ -91,22 +127,68 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
     _effacerRecherche();
 
     final fournisseur = context.read<FournisseurLieu>();
-    final succes = await fournisseur.utiliserPositionActuelle();
+    final versionDemande = ++_versionDemandeSelection;
+    setState(() {
+      _localisationBrouillonEnCours = true;
+      _messageErreur = null;
+    });
 
-    // La page peut avoir été fermée pendant la demande de localisation.
-    if (!mounted) return;
-    if (!succes && fournisseur.erreurLocalisation != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(fournisseur.erreurLocalisation!)));
+    try {
+      final lieu = await fournisseur.determinerLieuDepuisPositionActuelle();
+      if (!mounted || versionDemande != _versionDemandeSelection) return;
+      setState(() {
+        _lieuBrouillon = lieu;
+        _localisationBrouillonEnCours = false;
+      });
+    } catch (e) {
+      if (!mounted || versionDemande != _versionDemandeSelection) return;
+      setState(() => _localisationBrouillonEnCours = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+      );
+    }
+  }
+
+  Future<void> _choisirParCoordonnees(double latitude, double longitude) async {
+    _effacerRecherche();
+    final versionDemande = ++_versionDemandeSelection;
+    setState(() {
+      _localisationBrouillonEnCours = true;
+      _messageErreur = null;
+    });
+
+    try {
+      final lieu = await context
+          .read<FournisseurLieu>()
+          .determinerLieuParCoordonnees(latitude, longitude);
+      if (!mounted || versionDemande != _versionDemandeSelection) return;
+      setState(() {
+        _lieuBrouillon = lieu;
+        _localisationBrouillonEnCours = false;
+      });
+    } catch (e) {
+      if (!mounted || versionDemande != _versionDemandeSelection) return;
+      setState(() {
+        _localisationBrouillonEnCours = false;
+        _messageErreur = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  void _confirmerLieu() {
+    context.read<FournisseurLieu>().selectionnerLieu(_lieuBrouillon);
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final fournisseurLieu = context.watch<FournisseurLieu>();
-    final lieuActuel = fournisseurLieu.lieuActuel;
     final favoris = fournisseurLieu.favoris;
+    final estBrouillonFavori = favoris.any(
+      (favori) => favori.cleCache == _lieuBrouillon.cleCache,
+    );
     final enModeResultats = _resultatsRecherche.isNotEmpty;
 
     return Scaffold(
@@ -126,18 +208,21 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
               BarreRechercheLieu(
                 controleur: _controleurRecherche,
                 rechercheEnCours: _rechercheEnCours,
-                localisationEnCours: fournisseurLieu.localisationEnCours,
+                localisationEnCours:
+                    _localisationBrouillonEnCours ||
+                    fournisseurLieu.localisationEnCours,
                 enModeResultats: enModeResultats,
                 onRechercher: _lancerRecherche,
                 onEffacer: _effacerRecherche,
+                onRequeteModifiee: _modifierRequete,
                 onUtiliserGps: _utiliserGps,
               ),
               if (!enModeResultats && favoris.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 BandeauFavorisLieu(
                   favoris: favoris,
-                  lieuActuel: lieuActuel,
-                  onFavoriSelectionne: fournisseurLieu.selectionnerLieu,
+                  lieuActuel: _lieuBrouillon,
+                  onFavoriSelectionne: _selectionnerBrouillon,
                 ),
               ],
               if (_messageErreur != null) ...[
@@ -152,39 +237,37 @@ class _EcranSelectionLieuState extends State<EcranSelectionLieu> {
                 ListeResultatsNominatim(
                   resultats: _resultatsRecherche,
                   requete: _derniereRequete,
-                  lieuActuel: lieuActuel,
+                  lieuActuel: _lieuBrouillon,
                   favoris: favoris,
-                  onLieuSelectionne: fournisseurLieu.selectionnerLieu,
+                  onLieuSelectionne: _selectionnerBrouillon,
                   onBasculerFavori: fournisseurLieu.basculerFavori,
                 ),
               ],
               const SizedBox(height: 12),
               Expanded(
                 child: CarteSelectionLieu(
-                  lieuSelectionne: lieuActuel,
-                  chargementEnCours: fournisseurLieu.localisationEnCours,
+                  lieuSelectionne: _lieuBrouillon,
+                  chargementEnCours:
+                      _localisationBrouillonEnCours ||
+                      fournisseurLieu.localisationEnCours,
                   afficherAide: !enModeResultats,
                   onPositionSelectionnee: (lat, lon) {
-                    _effacerRecherche();
-                    fournisseurLieu.selectionnerParCoordonnees(lat, lon);
+                    _choisirParCoordonnees(lat, lon);
                   },
                 ),
               ),
               if (!enModeResultats) ...[
                 const SizedBox(height: 12),
                 CarteResumeLieu(
-                  lieu: lieuActuel,
-                  estFavori: fournisseurLieu.estLieuActuelFavori,
-                  onBasculerFavori: () => fournisseurLieu.basculerFavori(),
+                  lieu: _lieuBrouillon,
+                  estFavori: estBrouillonFavori,
+                  onBasculerFavori: () =>
+                      fournisseurLieu.basculerFavori(_lieuBrouillon),
                 ),
               ],
               const SizedBox(height: 12),
               FilledButton(
-                onPressed: () {
-                  if (Navigator.of(context).canPop()) {
-                    Navigator.of(context).pop();
-                  }
-                },
+                onPressed: _localisationBrouillonEnCours ? null : _confirmerLieu,
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
