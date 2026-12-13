@@ -17,7 +17,7 @@ import 'fonctionnalites/feux_foret/fournisseurs/fournisseur_feux.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialisation du stockage local et des services
+  // Prépare le stockage partagé par les fournisseurs et les services de données.
   final serviceStockage = await ServiceStockage.creer();
   final serviceNasaPower = ServiceNasaPower(serviceStockage);
   final serviceLocalisation = ServiceLocalisation();
@@ -33,8 +33,10 @@ void main() async {
         ),
         // Lieu actif et liste des favoris
         ChangeNotifierProvider(
-          create: (_) => FournisseurLieu(serviceStockage, serviceLocalisation),
-        ),
+          create: (_) =>
+              FournisseurLieu(serviceStockage, serviceLocalisation)
+                ..utiliserPositionActuelle(),
+        ), // Remplace le lieu par défaut si la position GPS est disponible.
         // Données météo/solaires (NASA POWER) du lieu actif
         ChangeNotifierProxyProvider<FournisseurLieu, FournisseurClimatSolaire>(
           create: (_) => FournisseurClimatSolaire(serviceNasaPower),

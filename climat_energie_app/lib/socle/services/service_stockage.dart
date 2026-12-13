@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constantes/constantes_api.dart';
@@ -53,7 +54,13 @@ class ServiceStockage {
     final listeJson = favoris
         .map((lieu) => jsonEncode(lieu.copierAvec(estFavori: true).toJson()))
         .toList();
-    await _prefs.setStringList(_cleFavoris, listeJson);
+    final sauvegardeReussie = await _prefs.setStringList(
+      _cleFavoris,
+      listeJson,
+    );
+    if (!sauvegardeReussie) {
+      throw Exception('Impossible d’enregistrer les favoris. Réessayez.');
+    }
   }
 
   // Cache NASA POWER
