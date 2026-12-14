@@ -20,8 +20,8 @@ class ConstantesSolaires {
   static const double tauxAutoconsommationParDefaut = 0.70;
 
   /// Tarif de rachat du surplus (obligation d'achat EDF OA <= 9 kWc)
-  static const double tarifRachatSurplusEurKwh = 0.0400;
-  static const String dateTarifRachatSurplus = 'février 2026';
+  static const double tarifRachatSurplusEurKwh = 0.0110;
+  static const String dateTarifRachatSurplus = 'juin 2026';
 
   /// Tarif réglementé de secours si l'API data.gouv.fr est inaccessible hors-ligne
   static const double tarifAchatCreSecoursEurKwh = 0.2016;

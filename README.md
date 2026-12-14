@@ -101,7 +101,7 @@ La clé API NASA FIRMS permet de récupérer les données pour les détections d
 | Paramètre | Valeur retenue | Date de référence | Justification / Source |
 | :--- | :--- | :--- | :--- |
 | **Tarif d'achat CRE de secours** (Tarif Bleu TTC) | **$0{,}2016\text{ €/kWh}$** | Février 2026 | Tarif réglementé de vente de l'électricité (option Base 6 kVA) issu de la grille CRE / data.gouv.fr après la baisse tarifaire d'environ $15\,\%$ au 1er février 2025 et stabilisée au 1er février 2026. Utilisé uniquement en repli si l'API data.gouv.fr est inaccessible. |
-| **Tarif de rachat du surplus** (EDF OA $\le 9\text{ kWc}$) | **$0{,}0400\text{ €/kWh}$** | Février 2026 | Tarif d'obligation d'achat (arrêté tarifaire S21 / CRE) applicable aux installations résidentielles en vente de surplus $\le 9\text{ kWc}$ ($4\text{ c€/kWh}$). Modifiable dans l'application (plafonné à $2{,}0\text{ €/kWh}$). |
+| **Tarif de rachat du surplus** (EDF OA $\le 9\text{ kWc}$) | **$0{,}0110\text{ €/kWh}$** ($1{,}1\text{ c€/kWh}$ HT) | 19 juin 2026 | Tarif d'obligation d'achat fixé par le nouvel arrêté tarifaire photovoltaïque du 19 juin 2026 pour les installations résidentielles en vente de surplus $\le 9\text{ kWc}$. Modifiable dans l'application (plafonné à $2{,}0\text{ €/kWh}$). |
 | **Coût moyen d'installation** | **$2\,500\text{ €/kWc}$** | Référence 2025-2026 | Coût moyen constaté en France métropolitaine (pose comprise, hors aides) pour une installation résidentielle en toiture de $3$ à $6\text{ kWc}$ (soit $7\,500\text{ €}$ pour $3\text{ kWc}$, modifiable par l'utilisateur). |
 
 ### 5.3 Calcul du rectangle géographique pour les feux de forêt (`CalculateurFeux`)
