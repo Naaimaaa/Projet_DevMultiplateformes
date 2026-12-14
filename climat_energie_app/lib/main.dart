@@ -51,6 +51,16 @@ void main() async {
         // Détections de feux de forêt (NASA FIRMS)
         ChangeNotifierProvider(
           create: (_) => FournisseurFeux(serviceNasaFirms),
+        // Simulation de production photovoltaïque liée aux données solaires du lieu actif
+        ChangeNotifierProxyProvider<FournisseurClimatSolaire,
+            FournisseurSimulationSolaire>(
+          create: (_) => FournisseurSimulationSolaire(),
+          update: (_, fournisseurClimat, fournisseurSimulation) {
+            final simulation =
+                fournisseurSimulation ?? FournisseurSimulationSolaire();
+            simulation.synchroniserAvecClimat(fournisseurClimat);
+            return simulation;
+          },
         ),
       ],
       child: const ApplicationClimatEnergieApp(),
