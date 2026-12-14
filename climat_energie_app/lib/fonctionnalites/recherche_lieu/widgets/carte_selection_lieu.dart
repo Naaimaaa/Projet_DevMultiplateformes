@@ -16,7 +16,7 @@ class CarteSelectionLieu extends StatefulWidget {
   });
 
   final Lieu lieuSelectionne;
-  final void Function(double latitude, double longitude) onPositionSelectionnee;
+  final void Function(double latitude, double longitude)? onPositionSelectionnee;
   final bool chargementEnCours;
   final bool afficherAide;
   final List<Marker> marqueursSupplementaires;

@@ -12,7 +12,7 @@ import '../../../socle/widgets/vues_etat/vue_aucun_resultat.dart';
 
 import '../fournisseurs/fournisseur_feux.dart';
 import '../domaine/calculateur_feux.dart';
-import '../widgets/carte_detections.dart';
+import '../widgets/carte_detections_feux.dart';
 
 class EcranFeux extends StatefulWidget {
   const EcranFeux({super.key});

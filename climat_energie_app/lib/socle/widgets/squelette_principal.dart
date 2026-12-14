@@ -7,6 +7,7 @@ import 'menu_lateral.dart';
 
 import '../../fonctionnalites/parametres/ecrans/ecran_parametres.dart';
 import '../../fonctionnalites/evolution_climat/ecrans/ecran_climat.dart';
+import '../../fonctionnalites/feux_foret/ecrans/ecran_feux.dart';
 
 class SquelettePrincipal extends StatefulWidget {
   const SquelettePrincipal({super.key});
@@ -23,7 +24,7 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
     EcranClimat(),
     Center(child: Text('Production solaire')),
     Center(child: Text('Rentabilité')),
-    Center(child: Text('Feux de forêt')),
+    EcranFeux(),
   ];
 
   // modifie l'indice de l'écran sélectionné et actualise l'interface
