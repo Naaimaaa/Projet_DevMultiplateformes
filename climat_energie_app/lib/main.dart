@@ -44,6 +44,17 @@ void main() async {
             return fournisseur;
           },
         ),
+        // Simulation de production photovoltaïque liée aux données solaires du lieu actif
+        ChangeNotifierProxyProvider<FournisseurClimatSolaire,
+            FournisseurSimulationSolaire>(
+          create: (_) => FournisseurSimulationSolaire(),
+          update: (_, fournisseurClimat, fournisseurSimulation) {
+            final simulation =
+                fournisseurSimulation ?? FournisseurSimulationSolaire();
+            simulation.synchroniserAvecClimat(fournisseurClimat);
+            return simulation;
+          },
+        ),
       ],
       child: const ApplicationClimatEnergieApp(),
     ),
