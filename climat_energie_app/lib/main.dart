@@ -1,3 +1,5 @@
+import 'package:climat_energie_app/fonctionnalites/rentabilite/fournisseurs/fournisseur_rentabilite.dart';
+import 'package:climat_energie_app/fonctionnalites/rentabilite/services/service_tarif_cre.dart';
 import 'package:climat_energie_app/socle/services/service_localisation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -61,6 +63,18 @@ void main() async {
                 fournisseurSimulation ?? FournisseurSimulationSolaire();
             simulation.synchroniserAvecClimat(fournisseurClimat);
             return simulation;
+          },
+        ),
+        ChangeNotifierProxyProvider<FournisseurSimulationSolaire,
+            FournisseurRentabilite>(
+          create: (_) =>
+              FournisseurRentabilite(ServiceTarifCre())..initialiserTarifCre(),
+          update: (_, simulation, fournisseurRentabilite) {
+            final rentabilite = fournisseurRentabilite ??
+                (FournisseurRentabilite(ServiceTarifCre())
+                  ..initialiserTarifCre());
+            rentabilite.synchroniserAvecSimulation(simulation);
+            return rentabilite;
           },
         ),
       ],
