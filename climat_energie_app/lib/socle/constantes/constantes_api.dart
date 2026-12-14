@@ -26,8 +26,12 @@ class ConstantesApi {
   // NASA FIRMS (Détections de feux de forêt par satellite)
   static const String urlBaseNasaFirms =
       'https://firms.modaps.eosdis.nasa.gov/api/area/csv';
-  static const String sourceCapteurFirms = 'VIIRS_SNPP_NRT';
-  static const int joursMaxParRequeteFirms = 10;
+  static const String sourceCapteurFirmsNRT = 'VIIRS_NOAA20_NRT'; // données en temps réels
+  static const String sourceCapteurFirmsSP = 'VIIRS_NOAA20_SP'; // données archives
+  // url qui permet de savoir pour quelles dates les données NRT et SP sont disponibles
+  static const String urlDisponibiliteFirms =
+    'https://firms.modaps.eosdis.nasa.gov/api/data_availability/csv';
+  static const int joursMaxParRequeteFirms = 5;
 
   /// Clé optionnelle injectée à la compilation (--dart-define=CLE_FIRMS=...)
   static const String cleFirmsParDefaut =

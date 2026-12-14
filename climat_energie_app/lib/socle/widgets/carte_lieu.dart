@@ -2,21 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../socle/modeles/lieu.dart';
+import '../modeles/lieu.dart';
 
 class CarteSelectionLieu extends StatefulWidget {
   const CarteSelectionLieu({
     super.key,
     required this.lieuSelectionne,
-    required this.onPositionSelectionnee,
+    this.onPositionSelectionnee,
     this.chargementEnCours = false,
     this.afficherAide = true,
+    this.marqueursSupplementaires = const [],
+    this.zoomInitial = 12.0,
   });
 
   final Lieu lieuSelectionne;
-  final void Function(double latitude, double longitude) onPositionSelectionnee;
+  final void Function(double latitude, double longitude)? onPositionSelectionnee;
   final bool chargementEnCours;
   final bool afficherAide;
+  final List<Marker> marqueursSupplementaires;
+  final double zoomInitial;
 
   @override
   State<CarteSelectionLieu> createState() => _CarteSelectionLieuState();
@@ -77,11 +81,11 @@ class _CarteSelectionLieuState extends State<CarteSelectionLieu> {
             mapController: _controleurCarte,
             options: MapOptions(
               initialCenter: positionActuelle,
-              initialZoom: 12.0,
+              initialZoom: widget.zoomInitial,
               minZoom: 3.0,
               maxZoom: 18.0,
               onLongPress: (_, point) {
-                widget.onPositionSelectionnee(point.latitude, point.longitude);
+                widget.onPositionSelectionnee?.call(point.latitude, point.longitude);
               },
             ),
             children: [
@@ -92,6 +96,7 @@ class _CarteSelectionLieuState extends State<CarteSelectionLieu> {
               ),
               MarkerLayer(
                 markers: [
+                  ...widget.marqueursSupplementaires,
                   Marker(
                     point: positionActuelle,
                     width: 44,
