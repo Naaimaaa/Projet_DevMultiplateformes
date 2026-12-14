@@ -45,9 +45,10 @@ class _EcranParametresState extends State<EcranParametres> {
   // enregistre la clé à l'aide du fournisseur
   Future<void> enregistrerCle() async {
     String cle = _controleurCle.text.trim();
+    final gestionnaireBandeau = ScaffoldMessenger.of(context);
 
     if (cle.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      gestionnaireBandeau.showSnackBar(
         const SnackBar(
           backgroundColor: Colors.red,
           content: Text('Veuillez saisir une clé API.'),
@@ -61,6 +62,7 @@ class _EcranParametresState extends State<EcranParametres> {
     try {
       // sauvegarde de la clé
       await fournisseur.mettreAJourCleFirms(cle);
+      if (!context.mounted) return;
 
       setState(() {
         _enregistreeMessage = true;
@@ -68,7 +70,7 @@ class _EcranParametresState extends State<EcranParametres> {
       });
 
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      gestionnaireBandeau.showSnackBar(
         const SnackBar(
           content: Text('Impossible d’enregistrer la clé API.'),
         ),
@@ -79,6 +81,7 @@ class _EcranParametresState extends State<EcranParametres> {
   // ouvre le site de la NASA pour obtenir une clé
   Future<void> ouvrirSiteNasa() async {
     final Uri url = Uri.parse('https://firms.modaps.eosdis.nasa.gov/api/map_key/');
+    final gestionnaireBandeau = ScaffoldMessenger.of(context);
 
     try {
       final bool ouvert = await launchUrl(
@@ -90,7 +93,7 @@ class _EcranParametresState extends State<EcranParametres> {
         throw Exception('Impossible d’ouvrir le lien');
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      gestionnaireBandeau.showSnackBar(
         const SnackBar(
           content: Text('Impossible d’ouvrir le site de la NASA.'),
         ),
