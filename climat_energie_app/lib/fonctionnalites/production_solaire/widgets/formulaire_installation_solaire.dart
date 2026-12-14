@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../socle/constantes/constantes_solaires.dart';
 import '../../../socle/theme/theme_application.dart';
 import '../modeles/installation_solaire.dart';
 

@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:climat_energie_app/fonctionnalites/feux_foret/services/service_nasa_firms.dart';
-import 'package:climat_energie_app/socle/modeles/lieu.dart';
 import 'package:climat_energie_app/socle/constantes/constantes_api.dart';
 
 void main() {
