@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../socle/modeles/lieu.dart';
 import '../../../socle/theme/theme_application.dart';
-import '../../recherche_lieu/widgets/carte_selection_lieu.dart';
+import '../../../socle/widgets/carte_lieu.dart';
 import '../modeles/detection_feu.dart';
 
 class CarteDetections extends StatelessWidget {

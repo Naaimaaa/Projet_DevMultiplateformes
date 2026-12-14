@@ -6,7 +6,7 @@ import '../../../socle/modeles/lieu.dart';
 import '../widgets/bandeau_favoris_lieu.dart';
 import '../widgets/barre_recherche_lieu.dart';
 import '../widgets/carte_resume_lieu.dart';
-import '../widgets/carte_selection_lieu.dart';
+import '../../../socle/widgets/carte_lieu.dart';
 import '../widgets/liste_resultats_nominatim.dart';
 
 class EcranSelectionLieu extends StatefulWidget {

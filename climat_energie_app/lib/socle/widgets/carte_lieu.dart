@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../socle/modeles/lieu.dart';
+import '../modeles/lieu.dart';
 
 class CarteSelectionLieu extends StatefulWidget {
   const CarteSelectionLieu({
