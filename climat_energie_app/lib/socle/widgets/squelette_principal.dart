@@ -1,6 +1,7 @@
 import 'package:climat_energie_app/fonctionnalites/production_solaire/ecrans/ecran_solaire.dart';
 import 'package:climat_energie_app/fonctionnalites/recherche_lieu/ecrans/ecran_favoris.dart';
 import 'package:climat_energie_app/fonctionnalites/recherche_lieu/ecrans/ecran_selection_lieu.dart';
+import 'package:climat_energie_app/fonctionnalites/rentabilite/ecrans/ecran_rentabilite.dart';
 import 'package:flutter/material.dart';
 
 import 'bandeau_lieu_actif.dart';
@@ -24,7 +25,7 @@ class _SquelettePrincipalState extends State<SquelettePrincipal> {
   final List<Widget> _ecrans = const [
     EcranClimat(),
     EcranSolaire(),
-    Center(child: Text('Rentabilité')),
+    EcranRentabilite(),
     EcranFeux(),
   ];
 
