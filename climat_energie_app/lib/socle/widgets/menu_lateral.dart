@@ -9,14 +9,12 @@ class MenuLateral extends StatelessWidget {
   final void Function() changerLieu;
   final void Function() ouvrirFavoris;
   final void Function() ouvrirParametres;
-  final void Function() ouvrirAPropos;
 
   const MenuLateral({
     super.key,
     required this.changerLieu,
     required this.ouvrirFavoris,
     required this.ouvrirParametres,
-    required this.ouvrirAPropos,
   });
 
   @override
@@ -28,7 +26,6 @@ class MenuLateral extends StatelessWidget {
     const IconData changerLieuIcon = Icons.location_searching;    
     const IconData lieuxFavorisIcon = Icons.star_border;    
     const IconData parametreIcon = Icons.settings_outlined;    
-    const IconData aProposIcon = Icons.info_outline;    
 
     return Drawer(
       child: ListView(
@@ -104,18 +101,6 @@ class MenuLateral extends StatelessWidget {
             onTap: () {
               Navigator.pop(context);
               ouvrirParametres();
-            },
-          ),
-
-          ListTile(
-            leading: const Icon(
-              aProposIcon,
-              color: ThemeApplication.vert,
-            ),
-            title: const Text('À propos'),
-            onTap: () {
-              Navigator.pop(context);
-              ouvrirAPropos();
             },
           ),
         ],
