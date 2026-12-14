@@ -26,4 +26,30 @@ void main() {
       expect(releve.irradianceKwhM2Jour, 1.8);
     });
   });
+
+
+  group('DonneesNasaPower - Réponse API', () {
+    test('Récupération des valeurs annuelles', () {
+      final jsonApi = {
+        'properties': {
+          'parameter': {
+            'T2M': {
+              '202413': 12.5,
+              '202513': 13.2,
+            },
+            'ALLSKY_SFC_SW_DWN': {
+              '202413': 3.4,
+              '202513': 3.6,
+            },
+          },
+        },
+      };
+
+      final donnees = DonneesNasaPower.depuisReponseApi(jsonApi: jsonApi, anneeDebut: 2024, anneeFin: 2025);
+
+      expect(donnees.temperaturesAnnuelles, {2024: 12.5, 2025: 13.2});
+
+      expect(donnees.irradiancesAnnuelles, {2024: 3.4, 2025: 3.6});
+    });
+  });
 }
